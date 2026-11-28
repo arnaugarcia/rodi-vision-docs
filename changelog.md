@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0
+
+- `POST /api/reports/video` — Whisper transcription, defect/km extraction, frame capture, PDF, email.
+- `GET /api/reports/{id}` and `GET /api/reports/{id}/pdf`.
+- Structured server logs (`rodi.reports.*`, `LOG_LEVEL`).
+- Docker image moved to `python:3.12-slim` + `ffmpeg`.
+
 ## 0.3.0
 
 - Hexagonal + DDD modules for vehicles and tyres.

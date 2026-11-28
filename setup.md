@@ -3,8 +3,10 @@
 ## Requirements
 
 - Python 3.12+
+- `ffmpeg` (video reports / Whisper decode)
 - Optional: Tesseract OCR (only if not using Gemini)
 - Optional: `VEHICLE_LOOKUP_API_KEY` for live APIVehiculo lookups
+- Gmail app password in `SMTP_PASSWORD` to email PDF reports
 
 ## Local
 
@@ -40,3 +42,9 @@ Data (SQLite + images) lives under `RODI_DATA_DIR` (default `./data`).
 | `VEHICLE_LOOKUP_COUNTRY` | `ES` | Plate country |
 | `VEHICLE_LOOKUP_CACHE_TTL_HOURS` | `720` | Plate cache TTL (`0` = forever) |
 | `RODI_DATA_DIR` | `./data` | SQLite + uploaded images |
+| `LOG_LEVEL` | `INFO` | Server logging |
+| `WHISPER_MODEL` | `base` | faster-whisper size (`tiny`/`base`/…) |
+| `WHISPER_LANGUAGE` | — | e.g. `es` |
+| `REPORT_EMAIL_TO` | `arnau.garcia.gallego@gmail.com` | PDF recipient |
+| `SMTP_HOST` | `smtp.gmail.com` | SMTP server |
+| `SMTP_USER` / `SMTP_PASSWORD` | — | Gmail + app password |

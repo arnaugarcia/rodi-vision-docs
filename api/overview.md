@@ -9,6 +9,9 @@ Base URL (local): `http://localhost:8000`
 | GET | `/api/vehicles/{id}` | Get vehicle |
 | POST | `/api/tyres/analyze` | Analyze sidewall for a `tyreId` |
 | GET | `/api/tyres/{tyreId}` | Get tyre |
+| POST | `/api/reports/video` | Walk-around video → Whisper → PDF emailed |
+| GET | `/api/reports/{reportId}` | Report status / findings |
+| GET | `/api/reports/{reportId}/pdf` | Download PDF |
 
 Interactive OpenAPI: `/docs`
 

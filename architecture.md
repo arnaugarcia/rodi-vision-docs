@@ -18,12 +18,20 @@ app/modules/tyres/
   ports/         # TyreVisionPort, TyreRepository
   adapters/      # Gemini/Tesseract vision, SQLite
   api/           # router + DTOs
+
+app/modules/reports/
+  domain/        # InspectionReport, Finding, TranscriptSegment
+  application/   # ProcessVideoReport
+  ports/         # Transcription, Extraction, Frames, Pdf, Email, Repo
+  adapters/      # faster-whisper, Gemini/heuristic, ffmpeg, reportlab, SMTP, SQLite
+  api/           # router + DTOs
 ```
 
 ## Aggregates
 
 - **Vehicle** — id, plate, tech attrs (APIVehiculo-shaped), image path; joins tyre stubs into `tires[]`.
 - **Tyre** — tyreId, vehicleId, position (`FRONT_LEFT`…), analysis state, timestamps.
+- **InspectionReport** — video walk-around: transcript, findings (+ frames), PDF, email status.
 
 ## Key policies
 
@@ -39,3 +47,4 @@ Single SQLite file (`rodi.db` under `RODI_DATA_DIR`):
 - `vehicles`
 - `tyres` — unique `(vehicle_id, position)`
 - `lookup_cache`
+- `reports` — video inspection jobs + PDF paths

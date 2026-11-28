@@ -6,7 +6,7 @@
 - `ffmpeg` (video reports / Whisper decode)
 - Optional: Tesseract OCR (only if not using Gemini)
 - Optional: `VEHICLE_LOOKUP_API_KEY` for live APIVehiculo lookups
-- Gmail app password in `SMTP_PASSWORD` to email PDF reports
+- Free Resend API key (`RESEND_API_KEY`) to email PDF reports — https://resend.com
 
 ## Local
 
@@ -59,5 +59,6 @@ Open `http://YOUR_VPS_IP/docs`. For phone camera over HTTPS, put Cloudflare Tunn
 | `WHISPER_MODEL` | `base` | faster-whisper size (`tiny`/`base`/…) |
 | `WHISPER_LANGUAGE` | — | e.g. `es` |
 | `REPORT_EMAIL_TO` | `arnau.garcia.gallego@gmail.com` | PDF recipient |
-| `SMTP_HOST` | `smtp.gmail.com` | SMTP server |
-| `SMTP_USER` / `SMTP_PASSWORD` | — | Gmail + app password |
+| `EMAIL_PROVIDER` | `resend` | `resend` (free) \| `smtp` |
+| `RESEND_API_KEY` | — | Free key from https://resend.com/api-keys |
+| `SMTP_*` | Resend defaults | Only if `EMAIL_PROVIDER=smtp` |

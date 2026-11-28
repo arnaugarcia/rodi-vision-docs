@@ -33,8 +33,8 @@ Full topology, env, and smoke checks: **[deploy.md](deploy.md)**.
 | [api/vehicles.md](api/vehicles.md) | Vehicle registration |
 | [api/tyres.md](api/tyres.md) | Tyre sidewall recognition |
 | [api/reports.md](api/reports.md) | Video upload / analyze / deferred PDF + email |
-| [flows/inspection.md](flows/inspection.md) | End-to-end operator flow (UI + API) |
-| [ui/README.md](ui/README.md) | **Operator UI** (Expo screens, env, OpenAPI sync) |
+| [flows/inspection.md](flows/inspection.md) | **Operator flow as the Expo app runs it** (order + APIs) |
+| [ui/README.md](ui/README.md) | Operator UI screens, capture, env, OpenAPI sync |
 | [changelog.md](changelog.md) | Notable changes |
 
 ## Quick links

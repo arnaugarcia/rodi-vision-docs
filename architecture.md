@@ -12,7 +12,8 @@ UI (Expo) ──HTTPS──► Cloudflare Tunnel ──► API (FastAPI on VPS)
                                               └─ S3 API ──► Cloudflare R2 (360 videos)
 ```
 
-Live hosts and URLs: [deploy.md](deploy.md). UI internals: [ui/README.md](ui/README.md).
+Live hosts and URLs: [deploy.md](deploy.md). UI internals: [ui/README.md](ui/README.md).  
+Operator sequence (UI): [flows/inspection.md](flows/inspection.md) — **matrícula → 360 local → flancos analyze → envío one-shot report**.
 
 ## API bounded contexts
 
@@ -44,10 +45,13 @@ app/modules/reports/
 ```
 src/inspection/   # plate OCR → register → sidewall analyze → walk-around report
 src/capture/      # CapturePort: phone camera vs Ray-Ban Meta
-src/app/          # Expo Router screens
+src/app/          # Expo Router screens (/ → matricula → danos → flancos → envio)
+src/state/        # InformeProvider job state across steps
 ```
 
 Composition root: `createInspectionServices()` → `OpenApiInspectionGateway` (generated OpenAPI client).
+
+UI timing vs API: register + tyre analyze run mid-flow; `POST …/reports/video` only on **Envío**, with default full PDF generation (not the deferred generate endpoint).
 
 ## Aggregates (API)
 

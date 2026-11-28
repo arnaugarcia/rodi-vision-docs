@@ -6,8 +6,10 @@ Walk-around / 360 video → Whisper transcription → defect / km extraction →
 
 You can either:
 
-- **One shot** — upload video and generate the PDF/email immediately (`generateReport=true`, default), or
-- **Deferred** — upload + analyze first, then generate the PDF when the client is ready.
+- **One shot** — upload video and generate the PDF/email immediately (`generateReport=true`, default). **This is what the Expo UI does** on Envío.
+- **Deferred** — upload + analyze first (`generateReport=false`), then `POST …/reports/{reportId}` when ready. Supported by the API; not used by the current app.
+
+Operator sequence: [flows/inspection.md](../flows/inspection.md).
 
 ## Statuses
 

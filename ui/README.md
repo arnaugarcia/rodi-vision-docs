@@ -6,25 +6,28 @@
 
 The UI talks to the **live cloud API** by default (Cloudflare Tunnel → Clouding VPS). See [Cloud deployment](../deploy.md).
 
+End-to-end behaviour (order, when each API is called): **[flows/inspection.md](../flows/inspection.md)**.
+
 ---
 
 ## Product flow (4 steps)
 
-| # | Route | Screen | What it does | API |
-|---|-------|--------|--------------|-----|
-| — | `/` | Home | Brand + step timeline; start job | — |
-| 1 | `/informe/matricula` | Matrícula | Camera / Ray-Ban plate photo → on-device OCR → register | local OCR + `POST /api/vehicles` |
-| 2 | `/informe/danos` | Daños | Record 360° walk-around (phone gyro guide or Ray-Ban video) | stored locally until envío |
-| 3 | `/informe/flancos` | Flancos | Four sidewall photos → compress → analyze each stub | `POST /api/vehicles/{id}/tyres/analyze` |
-| 4 | `/informe/envio` | Envío | Client email → compress video → upload → poll until ready | `POST …/reports/video` + poll `GET …/reports/{id}` |
+UI order: **matrícula → daños (360) → flancos → envío**.  
+The 360 video is recorded in step 2 but **uploaded only in step 4** with the client email (one-shot PDF).
 
-Primary device: **phone**. Ray-Ban Meta is optional capture-only (Bluetooth DAT SDK); if connected, copy and capture adapters switch automatically.
+| # | Route | Screen | Operator | API |
+|---|-------|--------|----------|-----|
+| — | `/` | Home | Brand + timeline; start resets job | — |
+| 1 | `/informe/matricula` | Matrícula | Photo → on-device OCR → edit plate → confirm | local OCR; `POST /api/vehicles` (`plate` + placeholder file) |
+| 2 | `/informe/danos` | Daños | Record / review 360 (≤ 90 s) | none (keeps `damageVideoUri`) |
+| 3 | `/informe/flancos` | Flancos | Diagram → each tyre → re-shoot if `missing` | compress → `POST …/tyres/analyze` |
+| 4 | `/informe/envio` | Envío | Client email → send / skip | compress → `POST …/reports/video` + poll `GET …/reports/{id}` |
+
+Primary device: **phone**. Ray-Ban Meta is optional capture-only (Bluetooth DAT); when connected, capture + copy switch automatically.
 
 ---
 
 ## Architecture (UI)
-
-Hexagonal layout mirrors the API:
 
 ```
 src/
@@ -37,13 +40,14 @@ src/
     adapters/media/    # image/video compression before upload
     composition/       # createInspectionServices() composition root
   capture/             # CapturePort: phone camera vs Ray-Ban Meta
-  components/          # Brand, guides, buttons
-  state/informe.tsx    # In-progress job state (vehicleId, media URIs, email)
+  components/          # Brand, guides, orbit, car diagram, buttons
+  state/informe.tsx    # In-progress job (vehicle, tyreIds, media URIs, analyses)
+  steps.ts · tires.ts  # Step copy + DD/DI/TD/TI slot geometry
 ```
 
-- OpenAPI client is generated from the live cloud OpenAPI (`npm run openapi:sync`).
-- Uploads use React Native-friendly file blobs (`rnFile` / Expo FileSystem).
-- Hard upload budget in UI: **50 MB** (`mediaLimits.ts`); API default video cap is **40 MB**.
+- OpenAPI client: `npm run openapi:sync` (fetches live `/openapi.json`).
+- Uploads use RN-friendly blobs (`rnFile` / Expo FileSystem).
+- UI soft upload budget **50 MB**; API video hard cap **40 MB**.
 
 ---
 
@@ -57,7 +61,7 @@ cp .env.example .env   # optional — cloud API is already the default
 npx expo start
 ```
 
-Use a **development build** (not plain Expo Go) when exercising Ray-Ban Meta or other custom native modules:
+Ray-Ban Meta / custom native modules need a **development build** (not plain Expo Go):
 
 ```bash
 npx expo run:ios
@@ -69,40 +73,37 @@ npx eas-cli@latest build --profile development
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `EXPO_PUBLIC_API_URL` | `https://web-seminar-controller-polyester.trycloudflare.com` | Rodi Vision API base (HTTPS tunnel) |
+| `EXPO_PUBLIC_API_URL` | `https://web-seminar-controller-polyester.trycloudflare.com` | API base |
 | `EXPO_PUBLIC_USE_RN_FETCH` | unset | Force RN fetch for FormData if needed |
-| `EXPO_PUBLIC_META_APP_ID` | — | Meta Wearables Developer Center |
-| `EXPO_PUBLIC_META_CLIENT_TOKEN` | — | Meta DAT client token |
-
-Point at a local API only when developing offline:
+| `EXPO_PUBLIC_META_APP_ID` | — | Meta Wearables (optional) |
+| `EXPO_PUBLIC_META_CLIENT_TOKEN` | — | Meta DAT token (optional) |
 
 ```bash
-EXPO_PUBLIC_API_URL=http://<lan-ip>:8000 npx expo start
+EXPO_PUBLIC_API_URL=http://<lan-ip>:8000 npx expo start   # local API only
 ```
-
-Phone camera and plate capture need a device or simulator with camera; HTTPS to the API is required for real-device camera flows over the network (hence the Cloudflare Tunnel).
 
 ### OpenAPI sync
 
 ```bash
-npm run openapi:sync   # fetch cloud /openapi.json → regenerate src/inspection/adapters/http/generated
+npm run openapi:sync
 ```
 
 ---
 
-## Screens ↔ API detail
+## Screens ↔ behaviour (detail)
 
-1. **Matrícula** — `RecognizePlate` (on-device) then `RegisterVehicle` with typed/OCR plate. API still receives a placeholder image when `plate` is set (server skips remote OCR).
-2. **Daños** — records video only; no upload yet. Orbit yaw (`expo-sensors`) guides a full lap when using the phone.
-3. **Flancos** — for each of 4 tyre slots from `vehicle.tires[]`, compress photo and call analyze until `missing` is empty (HTTP 200).
-4. **Envío** — `SubmitWalkaroundReport` compresses video, posts with `emailTo`, polls until `ready` / `failed` (default timeout ~3 min).
+1. **Matrícula** — `RecognizePlate` on device; `RegisterVehicle({ plate })` posts a placeholder image so the server skips remote OCR. Real photo stays in `plateUri` for the envío summary thumb.
+2. **Daños** — local recording only; phone orbit guide (`useOrbitYaw`); Ray-Ban stream preview. Confirm → `setDamageVideoUri` → flancos.
+3. **Flancos** — slots from `vehicle.tires[]` mapped to `dd/di/td/ti`. Incomplete analyze keeps the same tyre open for another shot; `Continuar` requires four complete analyses.
+4. **Envío** — `SubmitWalkaroundReport` does **not** pass `generateReport=false`, so the API runs the **full** Whisper → PDF → email job. Poll ~2 s / timeout ~180 s. Optional **Terminar sin enviar**.
 
-PDF email is sent by the **API** (Resend). 360 video is stored on **Cloudflare R2** when configured; the PDF links the public `*.r2.dev` URL.
+PDF email: **Resend** on the API. 360 file: **Cloudflare R2** public URL when configured.
 
 ---
 
 ## Non-goals
 
-- No auth / multi-tenant workshop login in the hackathon UI.
-- No offline-first sync beyond what the API already caches.
-- Temporary API HTML harnesses (`/` `/vehicles` `/tyres` on the API host) are **not** the product UX.
+- No auth / multi-tenant workshop login.
+- No deferred `POST …/reports/{id}` generate path in the UI (API supports it; see [flows](../flows/inspection.md)).
+- No offline-first sync beyond API plate cache.
+- Temporary API HTML harnesses are not the product UX.

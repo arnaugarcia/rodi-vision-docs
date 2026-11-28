@@ -1,5 +1,11 @@
 # Changelog
 
+## Docs — UI flow fidelity
+
+- [flows/inspection.md](flows/inspection.md) rewritten from the Expo app: matrícula → daños (local 360) → flancos (multi-shot analyze) → envío (one-shot video upload + poll).
+- Documents on-device OCR + placeholder register image, Ray-Ban vs phone capture, tyre slot map, and that deferred `POST …/reports/{id}` is API-only (UI does not use it).
+- [ui/README.md](ui/README.md) aligned with the same behaviour.
+
 ## 0.7.1
 
 - Named multipart request DTOs: `RegisterVehicleRequest`, `AnalyzeTyreRequest`, `CreateVideoReportRequest`, `GenerateReportRequest` (no more `Body_*` schema names).

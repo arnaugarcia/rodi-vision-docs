@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1
+
+- Named multipart request DTOs: `RegisterVehicleRequest`, `AnalyzeTyreRequest`, `CreateVideoReportRequest`, `GenerateReportRequest` (no more `Body_*` schema names).
+- Deferred PDF: `POST /api/vehicles/{id}/reports/{reportId}` (removed `/generate` suffix). Same path as GET status.
+
 ## 0.7.0 — UI + cloud
 
 - Operator UI shipped: [arnaugarcia/rodi-vision-ui](https://github.com/arnaugarcia/rodi-vision-ui) (Expo 58, hexagonal Inspection + Capture).
@@ -10,7 +15,7 @@
 ## 0.6.1
 
 - Deferred reports: `POST .../reports/video` accepts `generateReport=false` → status `analyzed`.
-- `POST .../reports/{reportId}/generate` builds PDF + email later.
+- `POST .../reports/{reportId}` builds PDF + email later.
 - `GET .../reports/{reportId}` exposes `canGenerateReport`, `videoUploaded`, `videoUrl`.
 - `GET .../reports/{reportId}/video` for external 360 / walk-around playback.
 - Optional S3/R2 upload via `S3_*` / `PUBLIC_BASE_URL` env.

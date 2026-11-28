@@ -33,7 +33,7 @@ Details and env: [ui/README.md](../ui/README.md). Cloud hosts: [deploy.md](../de
 3. **Analyze each sidewall** — `POST /api/vehicles/{id}/tyres/analyze` with form `tyreId` + `file` until `missing` is `[]` (HTTP 200). Optional: `GET /api/vehicles/{id}/tyres/{tyreId}`.
 4. **Upload walk-around / 360 video** —  
    - **UI default (one-shot):** `POST …/reports/video` with `file` + `emailTo` (`generateReport` defaults to `true`) → analyze + PDF + email.  
-   - **Deferred:** pass `generateReport=false`, then `POST …/reports/{reportId}/generate` when `canGenerateReport=true`.
+   - **Deferred:** pass `generateReport=false`, then `POST …/reports/{reportId}` when `canGenerateReport=true`.
 5. **Poll** — `GET /api/vehicles/{id}/reports/{reportId}` until `status=ready` (or `failed`).
 6. **Download / play** — `…/pdf` and `…/video` (or the R2 `videoUrl` on the status payload / PDF).
 
@@ -42,7 +42,7 @@ Details and env: [ui/README.md](../ui/README.md). Cloud hosts: [deploy.md](../de
 | Mode | Upload | PDF + email |
 |------|--------|-------------|
 | One-shot (UI today) | `generateReport=true` (default) | Same job |
-| Deferred | `generateReport=false` → `analyzed` | `POST …/generate` later |
+| Deferred | `generateReport=false` → `analyzed` | `POST …/reports/{reportId}` later |
 
 ## Capture adapters
 

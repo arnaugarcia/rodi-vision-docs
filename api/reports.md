@@ -69,7 +69,7 @@ Status / transcript / findings. Use this to know when a PDF can be requested —
 | Field | Meaning |
 |-------|---------|
 | `status` | `pending` \| `processing` \| `analyzed` \| `ready` \| `failed` |
-| `canGenerateReport` | `true` when `POST .../generate` is allowed |
+| `canGenerateReport` | `true` when `POST .../reports/{reportId}` is allowed |
 | `videoUploaded` | Video is stored / playable |
 | `videoUrl` | External playback URL (API or R2/S3) |
 | `pdfReady` | PDF file exists and status is `ready` |
@@ -99,7 +99,7 @@ Status / transcript / findings. Use this to know when a PDF can be requested —
 }
 ```
 
-## `POST /api/vehicles/{vehicleId}/reports/{reportId}/generate`
+## `POST /api/vehicles/{vehicleId}/reports/{reportId}`
 
 Build the Rodi PDF and email it.
 
@@ -135,7 +135,7 @@ Optional multipart / form:
 ### cURL
 
 ```bash
-curl -X POST http://localhost:8000/api/vehicles/<vehicleId>/reports/<reportId>/generate
+curl -X POST http://localhost:8000/api/vehicles/<vehicleId>/reports/<reportId>
 ```
 
 ## `GET /api/vehicles/{vehicleId}/reports/{reportId}/pdf`
@@ -156,7 +156,7 @@ GET  .../reports/{id}   until status=analyzed
                         and canGenerateReport=true
         │
         ▼
-POST .../reports/{id}/generate
+POST .../reports/{id}
         │
         ▼
 GET  .../reports/{id}   until status=ready

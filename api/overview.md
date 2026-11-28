@@ -12,14 +12,14 @@ Production: `http://93.189.91.223`
 | POST | `/api/vehicles/{id}/tyres/analyze` | Analyze sidewall for a `tyreId` |
 | GET | `/api/vehicles/{id}/tyres/{tyreId}` | Get tyre |
 | POST | `/api/vehicles/{id}/reports/video` | Upload video (`generateReport=false` = analyze only) |
-| POST | `/api/vehicles/{id}/reports/{reportId}/generate` | Build PDF + email when `canGenerateReport` |
+| POST | `/api/vehicles/{id}/reports/{reportId}` | Build PDF + email when `canGenerateReport` |
 | GET | `/api/vehicles/{id}/reports/{reportId}` | Status (`canGenerateReport`, `videoUrl`, …) |
 | GET | `/api/vehicles/{id}/reports/{reportId}/pdf` | Download PDF |
 | GET | `/api/vehicles/{id}/reports/{reportId}/video` | Play inspection / 360 video |
 
 Interactive OpenAPI: `/docs`
 
-Product **operator UI is not available yet** — reserved docs: [ui/README.md](../ui/README.md).
+Operator UI: [ui/README.md](../ui/README.md) · live cloud: [deploy.md](../deploy.md).
 
 ## Conventions
 

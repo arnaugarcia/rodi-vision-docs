@@ -126,3 +126,29 @@ Mock demo plates: `1234ABC` (SEAT Leon), `0000BBB` (VW Golf).
 ```
 
 After sidewall analyzes, size fields on the matching `tires[]` slot are filled from the tyre aggregate.
+
+
+## `DELETE /api/vehicles/{id}`
+
+Remove a registered vehicle from SQLite.
+
+Also deletes:
+
+- tyre stubs for that vehicle
+- reports for that vehicle
+- local plate image / report media folders when present
+
+Cloud R2 video objects are **not** deleted.
+
+### Status codes
+
+| Code | Meaning |
+|------|---------|
+| 204 | Deleted |
+| 404 | Unknown vehicle id |
+
+### cURL
+
+```bash
+curl -i -X DELETE http://localhost:8000/api/vehicles/<vehicleId>
+```

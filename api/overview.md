@@ -9,6 +9,7 @@ Production: `http://93.189.91.223`
 | POST | `/api/vehicles` | Register vehicle + create tyre stubs |
 | GET | `/api/vehicles` | List registered vehicles |
 | GET | `/api/vehicles/{id}` | Get vehicle |
+| DELETE | `/api/vehicles/{id}` | Delete vehicle + tyres + reports |
 | GET | `/api/vehicles/{id}/tyres` | List tyres for vehicle |
 | POST | `/api/vehicles/{id}/tyres/analyze` | Analyze sidewall for a `tyreId` |
 | GET | `/api/vehicles/{id}/tyres/{tyreId}` | Get tyre |

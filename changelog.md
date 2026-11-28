@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.4
+
+- `DELETE /api/vehicles/{id}` — remove vehicle, tyre stubs, and reports (local media cleaned; R2 left intact).
+
 ## 0.7.3
 
 - Typed vehicle responses: OpenAPI `VehicleDto` + `VehicleTireSlotDto` (all APIVehiculo fields + tyre stubs) instead of a free-form object.

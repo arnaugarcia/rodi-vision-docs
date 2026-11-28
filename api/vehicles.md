@@ -92,7 +92,7 @@ Register a vehicle from a plate photo. Always creates four tyre stubs.
 }
 ```
 
-`vehicle` mirrors APIVehiculo `data` fields when using `VEHICLE_LOOKUP_PROVIDER=http`. Blank noise fields (e.g. empty `gearboxCode`) are omitted. Homologated tire catalogs from the plate API are **not** exposed; `tires[]` are recognition stubs.
+`vehicle` is typed as OpenAPI schema **`VehicleDto`** (APIVehiculo-shaped fields + `tires[]`). Blank noise fields are omitted when stored. Homologated tire catalogs from the plate API are **not** exposed; `tires[]` are recognition stubs (`VehicleTireSlotDto`).
 
 ### Status codes
 

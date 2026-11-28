@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Reports nested under vehicles: `/api/vehicles/{id}/reports/...` (vehicle required).
+- PDF includes vehicle tech data + tyre analyses.
+- `GET /api/vehicles/{id}/tyres` lists all tyres for a vehicle.
+
 ## 0.4.0
 
 - `POST /api/reports/video` — Whisper transcription, defect/km extraction, frame capture, PDF, email.

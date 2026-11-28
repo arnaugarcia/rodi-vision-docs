@@ -1,5 +1,10 @@
 # Changelog
 
+## Docs
+
+- Added [ui/README.md](ui/README.md) placeholder for the future operator UI (screens + wireframe stubs).
+- Inspection flow + setup updated for vehicle-scoped reports and VPS deploy notes.
+
 ## 0.5.0
 
 - Reports nested under vehicles: `/api/vehicles/{id}/reports/...` (vehicle required).

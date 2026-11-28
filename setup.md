@@ -27,7 +27,20 @@ cp .env.example .env
 docker compose up --build
 ```
 
-Data (SQLite + images) lives under `RODI_DATA_DIR` (default `./data`).
+Maps host **80 → 8000**. Data (SQLite + images) lives under `RODI_DATA_DIR` (default `./data`).
+
+## VPS deploy (Clouding Alpine + Docker)
+
+```bash
+ssh root@YOUR_VPS_IP
+cd /root/rodi-vision-api   # or wherever the clone lives
+git pull origin main
+# ensure .env has GEMINI_API_KEY, SMTP_*, WHISPER_*, REPORT_EMAIL_TO
+docker compose up -d --build
+curl -s http://127.0.0.1/api/health
+```
+
+Open `http://YOUR_VPS_IP/docs`. For phone camera over HTTPS, put Cloudflare Tunnel (or similar) in front of port 80.
 
 ## Environment
 

@@ -16,9 +16,12 @@ Base URL (local): `http://localhost:8000`
 
 Interactive OpenAPI: `/docs`
 
+Product **operator UI is not available yet** — reserved docs: [ui/README.md](../ui/README.md).
+
 ## Conventions
 
 - Multipart uploads use field name `file`.
 - JSON uses camelCase aliases (`tyreId`, `aspectRatio`, …).
+- Reports are always nested under a **vehicle** (`/api/vehicles/{id}/reports/...`).
 - No auth in the hackathon build.
 - No tyre-id **headers** — pass `tyreId` in the form body for analyze.

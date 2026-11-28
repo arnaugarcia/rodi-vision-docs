@@ -8,17 +8,22 @@ HackEPS 2026 project docs for **Rodi Motor Services** vehicle inspection.
 
 | Doc | Description |
 |-----|-------------|
-| [setup.md](setup.md) | Local / Docker setup & env vars |
+| [setup.md](setup.md) | Local / Docker / VPS setup & env vars |
 | [architecture.md](architecture.md) | Hexagonal + DDD layout |
 | [api/overview.md](api/overview.md) | HTTP surface & conventions |
-| [api/vehicles.md](api/vehicles.md) | `POST/GET /api/vehicles` |
-| [api/tyres.md](api/tyres.md) | `POST /api/tyres/analyze`, `GET /api/tyres/{tyreId}` |
-| [api/reports.md](api/reports.md) | Video → Whisper → PDF email |
-| [flows/inspection.md](flows/inspection.md) | Register vehicle → scan tyres |
+| [api/vehicles.md](api/vehicles.md) | Vehicle registration |
+| [api/tyres.md](api/tyres.md) | Tyre sidewall recognition |
+| [api/reports.md](api/reports.md) | Vehicle-scoped video → PDF email |
+| [flows/inspection.md](flows/inspection.md) | End-to-end operator flow |
+| [ui/README.md](ui/README.md) | **Operator UI** (placeholder — not shipped yet) |
 | [changelog.md](changelog.md) | Notable API changes |
 
-## Quick links
+## Quick links (API)
 
-- Swagger: `http://localhost:8000/docs`
-- Vehicle UI: `http://localhost:8000/vehicles`
-- Tyre UI: `http://localhost:8000/`
+| Surface | URL |
+|---------|-----|
+| OpenAPI / Swagger | `http://localhost:8000/docs` |
+| Health | `GET /api/health` |
+| Production (VPS) | `http://93.189.91.223/docs` |
+
+Temporary HTML harnesses in the API repo (`/` tyres, `/vehicles`) are **dev-only** and not the product UI. See [ui/README.md](ui/README.md) for the planned operator experience.

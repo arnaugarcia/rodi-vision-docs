@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.3
+
+- Typed vehicle responses: OpenAPI `VehicleDto` + `VehicleTireSlotDto` (all APIVehiculo fields + tyre stubs) instead of a free-form object.
+
 ## 0.7.2
 
 - `GET /api/vehicles` — list all registered vehicles (newest first, with tyre stubs).

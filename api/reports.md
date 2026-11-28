@@ -62,6 +62,10 @@ curl -X POST http://localhost:8000/api/vehicles/<vehicleId>/reports/video \
   -F "file=@walkaround.mp4"
 ```
 
+## `GET /api/vehicles/{vehicleId}/reports`
+
+List all reports for the vehicle (newest first).
+
 ## `GET /api/vehicles/{vehicleId}/reports/{reportId}`
 
 Status / transcript / findings. Use this to know when a PDF can be requested — **no separate check endpoint**.

@@ -7,12 +7,13 @@ Production: `http://93.189.91.223`
 |--------|------|-------------|
 | GET | `/api/health` | Liveness |
 | POST | `/api/vehicles` | Register vehicle + create tyre stubs |
-| GET | `/api/vehicles` | List registered vehicles |
+| GET | `/api/vehicles` | List vehicles (+ `hasReport` / `reportGenerated` / `reportStatus`) |
 | GET | `/api/vehicles/{id}` | Get vehicle |
 | DELETE | `/api/vehicles/{id}` | Delete vehicle + tyres + reports |
 | GET | `/api/vehicles/{id}/tyres` | List tyres for vehicle |
 | POST | `/api/vehicles/{id}/tyres/analyze` | Analyze sidewall for a `tyreId` |
 | GET | `/api/vehicles/{id}/tyres/{tyreId}` | Get tyre |
+| GET | `/api/vehicles/{id}/reports` | List reports for vehicle |
 | POST | `/api/vehicles/{id}/reports/video` | Upload video (`generateReport=false` = analyze only) |
 | POST | `/api/vehicles/{id}/reports/{reportId}` | Build PDF + email when `canGenerateReport` |
 | GET | `/api/vehicles/{id}/reports/{reportId}` | Status (`canGenerateReport`, `videoUrl`, …) |

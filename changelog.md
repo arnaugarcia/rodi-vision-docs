@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.7.5
+
+- Vehicle list/get include `hasReport`, `reportGenerated`, `reportCount`, `latestReport`.
+- `GET /api/vehicles` filters: `hasReport`, `reportGenerated`, `reportStatus` (incl. `none`).
+- `GET /api/vehicles/{id}/reports` lists all reports for a vehicle.
+
 ## 0.7.4
 
 - `DELETE /api/vehicles/{id}` — remove vehicle, tyre stubs, and reports (local media cleaned; R2 left intact).

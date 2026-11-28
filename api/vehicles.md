@@ -2,7 +2,15 @@
 
 ## `GET /api/vehicles`
 
-List every vehicle stored in SQLite, **newest first**. Each item matches `GET /api/vehicles/{id}` (`id`, `vehicle`, `createdAt`) including `vehicle.tires[]` stubs.
+List every vehicle stored in SQLite, **newest first**. Each item includes typed `vehicle` (`VehicleDto`), tyre stubs, and the **latest report summary**.
+
+### Query
+
+| Param | Type | Meaning |
+|-------|------|---------|
+| `hasReport` | bool | Only vehicles with / without any report |
+| `reportGenerated` | bool | Latest report is `ready` (PDF generated) or not |
+| `reportStatus` | string | Latest status: `pending` \| `processing` \| `analyzed` \| `ready` \| `failed`, or `none` (no report) |
 
 ### Response `200`
 
@@ -11,9 +19,34 @@ List every vehicle stored in SQLite, **newest first**. Each item matches `GET /a
   {
     "id": "…",
     "vehicle": { "plate": "9463JNR", "tires": [/* 4 stubs */] },
-    "createdAt": "2026-11-28T…"
+    "createdAt": "2026-11-28T…",
+    "hasReport": true,
+    "reportGenerated": true,
+    "reportCount": 1,
+    "latestReport": {
+      "reportId": "…",
+      "status": "ready",
+      "reportGenerated": true,
+      "pdfReady": true,
+      "emailSent": true,
+      "canGenerateReport": true,
+      "videoUploaded": true,
+      "videoUrl": "https://pub-….r2.dev/…",
+      "kilometers": 123456,
+      "findingsCount": 2,
+      "emailTo": "cliente@email.com",
+      "error": null,
+      "createdAt": "…",
+      "updatedAt": "…"
+    }
   }
 ]
+```
+
+```bash
+curl 'http://localhost:8000/api/vehicles?reportGenerated=false'
+curl 'http://localhost:8000/api/vehicles?reportStatus=ready'
+curl 'http://localhost:8000/api/vehicles?hasReport=false'
 ```
 
 ## `POST /api/vehicles`
@@ -117,6 +150,8 @@ Mock demo plates: `1234ABC` (SEAT Leon), `0000BBB` (VW Golf).
 
 ## `GET /api/vehicles/{id}`
 
+Same fields as list rows: `hasReport`, `reportGenerated`, `reportCount`, `latestReport`.
+
 ```json
 {
   "id": "7dd0f7b2-2b81-4865-a754-e7be8863e405",
@@ -127,6 +162,15 @@ Mock demo plates: `1234ABC` (SEAT Leon), `0000BBB` (VW Golf).
 
 After sidewall analyzes, size fields on the matching `tires[]` slot are filled from the tyre aggregate.
 
+
+
+## `GET /api/vehicles/{id}/reports`
+
+List all inspection reports for one vehicle (newest first). Same shape as `GET …/reports/{reportId}`.
+
+```bash
+curl http://localhost:8000/api/vehicles/<vehicleId>/reports
+```
 
 ## `DELETE /api/vehicles/{id}`
 

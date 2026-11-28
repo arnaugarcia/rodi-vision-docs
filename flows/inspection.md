@@ -1,38 +1,50 @@
 # Inspection flow
 
-API-first operator path. Product UI is **not shipped yet** — see [ui/README.md](../ui/README.md).
+End-to-end path used by the **Expo operator UI** against the **cloud API**. API-only clients can follow the same HTTP steps via Swagger.
 
 ```mermaid
 flowchart LR
-  A[Capture plate photo] --> B["POST /api/vehicles"]
-  B --> C[Read vehicle.tires tyreIds]
-  C --> D["GET /api/vehicles/id/tyres"]
-  D --> E[Capture sidewall per tyreId]
-  E --> F["POST /api/vehicles/id/tyres/analyze"]
-  F -->|missing not empty| E
-  F -->|complete| G[Next wheel]
-  G --> H["POST .../reports/video generateReport=false"]
-  H --> I["Poll GET .../reports/reportId"]
-  I -->|canGenerateReport| J["POST .../reports/reportId/generate"]
-  J --> K["Poll until ready"]
-  K --> L["GET .../pdf and .../video"]
+  A[UI: matrícula OCR] --> B["POST /api/vehicles"]
+  B --> C[UI: record 360 video]
+  C --> D[UI: sidewall ×4]
+  D --> E["POST /api/vehicles/id/tyres/analyze"]
+  E -->|missing not empty| D
+  E -->|complete| F[UI: email]
+  F --> G["POST .../reports/video"]
+  G --> H["Poll GET .../reports/reportId"]
+  H -->|ready| I[PDF emailed + R2 video URL]
 ```
 
-## Steps
+## UI steps (product)
+
+| Step | Screen | Client work | API |
+|------|--------|-------------|-----|
+| 1 | `/informe/matricula` | On-device plate OCR | `POST /api/vehicles` |
+| 2 | `/informe/danos` | Record walk-around / 360 | (local only) |
+| 3 | `/informe/flancos` | Compress + upload each sidewall | `POST …/tyres/analyze` |
+| 4 | `/informe/envio` | Compress video, set email, poll | `POST …/reports/video` + `GET …/reports/{id}` |
+
+Details and env: [ui/README.md](../ui/README.md). Cloud hosts: [deploy.md](../deploy.md).
+
+## API steps (contract)
 
 1. **Register vehicle** — plate photo (or typed plate) → `POST /api/vehicles` → `id` + four `tyreId`s.
 2. **List / inspect tyres** — `GET /api/vehicles/{id}/tyres` or use `vehicle.tires[]`.
 3. **Analyze each sidewall** — `POST /api/vehicles/{id}/tyres/analyze` with form `tyreId` + `file` until `missing` is `[]` (HTTP 200). Optional: `GET /api/vehicles/{id}/tyres/{tyreId}`.
-4. **Upload walk-around / 360 video (analyze only)** —  
-   `POST /api/vehicles/{id}/reports/video` with `file` + `generateReport=false` → `202` + `reportId`.
-5. **Poll until analyzable for PDF** — `GET /api/vehicles/{id}/reports/{reportId}` until `status=analyzed` and `canGenerateReport=true` (same GET — no extra endpoint).
-6. **Generate PDF + email** — `POST /api/vehicles/{id}/reports/{reportId}/generate`.
-7. **Download / play** — when `status=ready`: `…/pdf` and `…/video`.
+4. **Upload walk-around / 360 video** —  
+   - **UI default (one-shot):** `POST …/reports/video` with `file` + `emailTo` (`generateReport` defaults to `true`) → analyze + PDF + email.  
+   - **Deferred:** pass `generateReport=false`, then `POST …/reports/{reportId}/generate` when `canGenerateReport=true`.
+5. **Poll** — `GET /api/vehicles/{id}/reports/{reportId}` until `status=ready` (or `failed`).
+6. **Download / play** — `…/pdf` and `…/video` (or the R2 `videoUrl` on the status payload / PDF).
 
-### One-shot alternative
+### One-shot vs deferred
 
-Omit `generateReport` (defaults to `true`) on `POST .../reports/video` to run analyze + PDF + email in one job (previous behaviour). Still poll GET until `ready`.
+| Mode | Upload | PDF + email |
+|------|--------|-------------|
+| One-shot (UI today) | `generateReport=true` (default) | Same job |
+| Deferred | `generateReport=false` → `analyzed` | `POST …/generate` later |
 
-## UI placeholder
+## Capture adapters
 
-The phone-guided screens for these steps live under [ui/README.md](ui/README.md) once the frontend exists. Until then, use Swagger at `/docs` or scripted `curl`.
+- **Phone** — camera + mic; orbit yaw for 360 guidance.
+- **Ray-Ban Meta** — optional; selected when connected and the capture kind is supported (`selectCaptureAdapter`).

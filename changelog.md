@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 — UI + cloud
+
+- Operator UI shipped: [arnaugarcia/rodi-vision-ui](https://github.com/arnaugarcia/rodi-vision-ui) (Expo 58, hexagonal Inspection + Capture).
+- Docs: full [ui/README.md](ui/README.md), [deploy.md](deploy.md) — stack **live** on Clouding VPS + Cloudflare Tunnel + R2.
+- Default UI API base: `https://web-seminar-controller-polyester.trycloudflare.com`.
+- R2 public videos: `https://pub-9344d4e5bf6f4a17afb260fb09e1ffb5.r2.dev` (`S3_PUBLIC_BASE_URL`); local video deleted after successful cloud upload.
+
 ## 0.6.1
 
 - Deferred reports: `POST .../reports/video` accepts `generateReport=false` → status `analyzed`.
@@ -12,11 +19,6 @@
 
 - Tyres nested under vehicles: `/api/vehicles/{id}/tyres`, `/analyze`, `/{tyreId}`.
 - Removed standalone `/api/tyres/*`.
-
-## Docs
-
-- Added [ui/README.md](ui/README.md) placeholder for the future operator UI (screens + wireframe stubs).
-- Inspection flow + setup updated for vehicle-scoped reports and VPS deploy notes.
 
 ## 0.5.0
 

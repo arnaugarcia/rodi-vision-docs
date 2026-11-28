@@ -1,8 +1,20 @@
 # Architecture
 
-Hexagonal (ports & adapters) + lightweight DDD. FastAPI routers are **driving adapters** only.
+Hexagonal (ports & adapters) + lightweight DDD on **both** API and UI. FastAPI / Expo Router screens are **driving adapters** only.
 
-## Bounded contexts
+## System
+
+```
+UI (Expo) ──HTTPS──► Cloudflare Tunnel ──► API (FastAPI on VPS)
+                                              │
+                                              ├─ SQLite (vehicles, tyres, reports, cache)
+                                              ├─ Whisper + Gemini + ReportLab + Resend
+                                              └─ S3 API ──► Cloudflare R2 (360 videos)
+```
+
+Live hosts and URLs: [deploy.md](deploy.md). UI internals: [ui/README.md](ui/README.md).
+
+## API bounded contexts
 
 ```
 app/modules/vehicles/
@@ -21,17 +33,27 @@ app/modules/tyres/
 
 app/modules/reports/
   domain/        # InspectionReport, Finding, TranscriptSegment
-  application/   # ProcessVideoReport
-  ports/         # Transcription, Extraction, Frames, Pdf, Email, Repo
-  adapters/      # faster-whisper, Gemini/heuristic, ffmpeg, reportlab, SMTP, SQLite
+  application/   # ProcessVideoReport (analyze / generate)
+  ports/         # Transcription, Extraction, Frames, Pdf, Email, Repo, VideoStorage
+  adapters/      # faster-whisper, Gemini/heuristic, ffmpeg, reportlab, Resend/SMTP, SQLite, S3/R2
   api/           # router + DTOs
 ```
 
-## Aggregates
+## UI bounded contexts
+
+```
+src/inspection/   # plate OCR → register → sidewall analyze → walk-around report
+src/capture/      # CapturePort: phone camera vs Ray-Ban Meta
+src/app/          # Expo Router screens
+```
+
+Composition root: `createInspectionServices()` → `OpenApiInspectionGateway` (generated OpenAPI client).
+
+## Aggregates (API)
 
 - **Vehicle** — id, plate, tech attrs (APIVehiculo-shaped), image path; joins tyre stubs into `tires[]`.
 - **Tyre** — tyreId, vehicleId, position (`FRONT_LEFT`…), analysis state, timestamps.
-- **InspectionReport** — video walk-around: transcript, findings (+ frames), PDF, email status.
+- **InspectionReport** — video walk-around: transcript, findings (+ frames), PDF, email status, optional cloud `videoUrl`.
 
 ## Key policies
 
@@ -39,6 +61,7 @@ app/modules/reports/
 2. Plate lookup is cached in SQLite (`lookup_cache`) in front of mock/http adapters.
 3. Tyre analyze merges into an existing stub by **form `tyreId`** (no headers).
 4. APIVehiculo homologated size catalogs are **not** returned on the public vehicle payload.
+5. When R2 is configured (`VIDEO_STORAGE=auto|s3`), upload the walk-around video, put the public URL in the PDF/email, then **delete the local file** after a successful upload.
 
 ## Persistence
 
@@ -47,4 +70,4 @@ Single SQLite file (`rodi.db` under `RODI_DATA_DIR`):
 - `vehicles`
 - `tyres` — unique `(vehicle_id, position)`
 - `lookup_cache`
-- `reports` — video inspection jobs + PDF paths
+- `reports` — video inspection jobs + PDF paths + extras (`videoStorage`, cloud URL)

@@ -1,81 +1,108 @@
-# Operator UI (planned)
+# Operator UI
 
-> **Status:** not implemented yet.  
-> This section is reserved for the product UI (phone-first guided inspection).  
-> Until then, clients should integrate against the HTTP API (`/docs`) or the temporary API harnesses.
+**Repo:** [arnaugarcia/rodi-vision-ui](https://github.com/arnaugarcia/rodi-vision-ui)  
+**Stack:** Expo SDK 58 · React Native · Expo Router · TypeScript  
+**Status:** shipped for HackEPS — phone-first guided inspection; optional Ray-Ban Meta capture.
 
----
-
-## Intent
-
-Guided workshop assistant for Rodi operators:
-
-1. Register / identify the vehicle (plate photo).
-2. Capture each tyre sidewall (using `tyreId`s from the vehicle).
-3. Optional walk-around video → PDF report emailed when ready.
-4. Review findings, kilometers, and tyre completeness on-device.
-
-Primary device: **phone**. Ray-Ban Meta (or similar) may be capture-only later.
+The UI talks to the **live cloud API** by default (Cloudflare Tunnel → Clouding VPS). See [Cloud deployment](../deploy.md).
 
 ---
 
-## Screens (placeholder)
+## Product flow (4 steps)
 
-| Screen | Purpose | API it will call |
-|--------|---------|------------------|
-| _Home / job start_ | Start inspection, pick workshop context | — |
-| _Plate capture_ | Camera + optional manual plate | `POST /api/vehicles` |
-| _Vehicle summary_ | Brand / model / VIN + tyre slots | `GET /api/vehicles/{id}` |
-| _Tyre capture (×4)_ | Sidewall camera, progress from `missing` | `POST /api/vehicles/{id}/tyres/analyze` |
-| _Tyre detail_ | Single tyre result | `GET /api/vehicles/{id}/tyres` · `GET /api/vehicles/{id}/tyres/{tyreId}` |
-| _Walk-around video_ | Record / upload inspection video | `POST /api/vehicles/{id}/reports/video` |
-| _Report status_ | Poll until PDF ready, open / share | `GET …/reports/{reportId}` · `…/pdf` |
+| # | Route | Screen | What it does | API |
+|---|-------|--------|--------------|-----|
+| — | `/` | Home | Brand + step timeline; start job | — |
+| 1 | `/informe/matricula` | Matrícula | Camera / Ray-Ban plate photo → on-device OCR → register | local OCR + `POST /api/vehicles` |
+| 2 | `/informe/danos` | Daños | Record 360° walk-around (phone gyro guide or Ray-Ban video) | stored locally until envío |
+| 3 | `/informe/flancos` | Flancos | Four sidewall photos → compress → analyze each stub | `POST /api/vehicles/{id}/tyres/analyze` |
+| 4 | `/informe/envio` | Envío | Client email → compress video → upload → poll until ready | `POST …/reports/video` + poll `GET …/reports/{id}` |
 
-<!-- Leave room for wireframes / Figma embeds below -->
+Primary device: **phone**. Ray-Ban Meta is optional capture-only (Bluetooth DAT SDK); if connected, copy and capture adapters switch automatically.
 
-### Wireframes
+---
 
-_TBD — drop Figma / screenshots here when the UI work starts._
+## Architecture (UI)
 
-```
-┌─────────────────────────┐
-│  RODI  ·  Inspección    │
-│─────────────────────────│
-│                         │
-│   [ plate camera ]      │
-│                         │
-│   Continuar             │
-└─────────────────────────┘
-```
+Hexagonal layout mirrors the API:
 
 ```
-┌─────────────────────────┐
-│  Neumáticos  2 / 4      │
-│─────────────────────────│
-│  FL  ✓   FR  …          │
-│  RL  ·   RR  ·          │
-│                         │
-│   [ sidewall camera ]   │
-└─────────────────────────┘
+src/
+  app/                 # Expo Router screens (driving adapters)
+  inspection/          # Bounded context: plate → vehicle → tyres → report
+    domain/            # models + ports (InspectionGateway, PlateOcr, MediaCompressor)
+    application/       # RecognizePlate, RegisterVehicle, AnalyzeSidewall, SubmitWalkaroundReport
+    adapters/http/     # OpenAPI-generated client + OpenApiInspectionGateway
+    adapters/ocr/      # expo-text-extractor (on-device plate OCR)
+    adapters/media/    # image/video compression before upload
+    composition/       # createInspectionServices() composition root
+  capture/             # CapturePort: phone camera vs Ray-Ban Meta
+  components/          # Brand, guides, buttons
+  state/informe.tsx    # In-progress job state (vehicleId, media URIs, email)
 ```
 
+- OpenAPI client is generated from the live cloud OpenAPI (`npm run openapi:sync`).
+- Uploads use React Native-friendly file blobs (`rnFile` / Expo FileSystem).
+- Hard upload budget in UI: **50 MB** (`mediaLimits.ts`); API default video cap is **40 MB**.
+
+---
+
+## Local run
+
+```bash
+git clone https://github.com/arnaugarcia/rodi-vision-ui.git
+cd rodi-vision-ui
+npm install
+cp .env.example .env   # optional — cloud API is already the default
+npx expo start
 ```
-┌─────────────────────────┐
-│  Informe                │
-│─────────────────────────│
-│  Estado: processing…    │
-│  Hallazgos: —           │
-│                         │
-│   [ ver PDF ]           │
-└─────────────────────────┘
+
+Use a **development build** (not plain Expo Go) when exercising Ray-Ban Meta or other custom native modules:
+
+```bash
+npx expo run:ios
+# or
+npx eas-cli@latest build --profile development
+```
+
+### Env
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `EXPO_PUBLIC_API_URL` | `https://web-seminar-controller-polyester.trycloudflare.com` | Rodi Vision API base (HTTPS tunnel) |
+| `EXPO_PUBLIC_USE_RN_FETCH` | unset | Force RN fetch for FormData if needed |
+| `EXPO_PUBLIC_META_APP_ID` | — | Meta Wearables Developer Center |
+| `EXPO_PUBLIC_META_CLIENT_TOKEN` | — | Meta DAT client token |
+
+Point at a local API only when developing offline:
+
+```bash
+EXPO_PUBLIC_API_URL=http://<lan-ip>:8000 npx expo start
+```
+
+Phone camera and plate capture need a device or simulator with camera; HTTPS to the API is required for real-device camera flows over the network (hence the Cloudflare Tunnel).
+
+### OpenAPI sync
+
+```bash
+npm run openapi:sync   # fetch cloud /openapi.json → regenerate src/inspection/adapters/http/generated
 ```
 
 ---
 
-## Non-goals (for now)
+## Screens ↔ API detail
+
+1. **Matrícula** — `RecognizePlate` (on-device) then `RegisterVehicle` with typed/OCR plate. API still receives a placeholder image when `plate` is set (server skips remote OCR).
+2. **Daños** — records video only; no upload yet. Orbit yaw (`expo-sensors`) guides a full lap when using the phone.
+3. **Flancos** — for each of 4 tyre slots from `vehicle.tires[]`, compress photo and call analyze until `missing` is empty (HTTP 200).
+4. **Envío** — `SubmitWalkaroundReport` compresses video, posts with `emailTo`, polls until `ready` / `failed` (default timeout ~3 min).
+
+PDF email is sent by the **API** (Resend). 360 video is stored on **Cloudflare R2** when configured; the PDF links the public `*.r2.dev` URL.
+
+---
+
+## Non-goals
 
 - No auth / multi-tenant workshop login in the hackathon UI.
 - No offline-first sync beyond what the API already caches.
-- Temporary Swagger + static HTML are **not** the UX contract.
-
-When UI lands, update this page with real routes, screenshots, and deep links — keep API docs as the source of truth for payloads.
+- Temporary API HTML harnesses (`/` `/vehicles` `/tyres` on the API host) are **not** the product UX.

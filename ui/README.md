@@ -26,8 +26,8 @@ Primary device: **phone**. Ray-Ban Meta (or similar) may be capture-only later.
 | _Home / job start_ | Start inspection, pick workshop context | — |
 | _Plate capture_ | Camera + optional manual plate | `POST /api/vehicles` |
 | _Vehicle summary_ | Brand / model / VIN + tyre slots | `GET /api/vehicles/{id}` |
-| _Tyre capture (×4)_ | Sidewall camera, progress from `missing` | `POST /api/tyres/analyze` |
-| _Tyre detail_ | Single tyre result | `GET /api/tyres/{tyreId}` · `GET /api/vehicles/{id}/tyres` |
+| _Tyre capture (×4)_ | Sidewall camera, progress from `missing` | `POST /api/vehicles/{id}/tyres/analyze` |
+| _Tyre detail_ | Single tyre result | `GET /api/vehicles/{id}/tyres` · `GET /api/vehicles/{id}/tyres/{tyreId}` |
 | _Walk-around video_ | Record / upload inspection video | `POST /api/vehicles/{id}/reports/video` |
 | _Report status_ | Poll until PDF ready, open / share | `GET …/reports/{reportId}` · `…/pdf` |
 

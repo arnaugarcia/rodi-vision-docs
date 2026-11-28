@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0
+
+- Tyres nested under vehicles: `/api/vehicles/{id}/tyres`, `/analyze`, `/{tyreId}`.
+- Removed standalone `/api/tyres/*`.
+
 ## Docs
 
 - Added [ui/README.md](ui/README.md) placeholder for the future operator UI (screens + wireframe stubs).

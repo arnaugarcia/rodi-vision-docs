@@ -11,9 +11,11 @@ flowchart LR
   E --> F["POST /api/vehicles/id/tyres/analyze"]
   F -->|missing not empty| E
   F -->|complete| G[Next wheel]
-  G --> H["POST /api/vehicles/id/reports/video"]
+  G --> H["POST .../reports/video generateReport=false"]
   H --> I["Poll GET .../reports/reportId"]
-  I --> J["GET .../reports/reportId/pdf"]
+  I -->|canGenerateReport| J["POST .../reports/reportId/generate"]
+  J --> K["Poll until ready"]
+  K --> L["GET .../pdf and .../video"]
 ```
 
 ## Steps
@@ -21,9 +23,16 @@ flowchart LR
 1. **Register vehicle** — plate photo (or typed plate) → `POST /api/vehicles` → `id` + four `tyreId`s.
 2. **List / inspect tyres** — `GET /api/vehicles/{id}/tyres` or use `vehicle.tires[]`.
 3. **Analyze each sidewall** — `POST /api/vehicles/{id}/tyres/analyze` with form `tyreId` + `file` until `missing` is `[]` (HTTP 200). Optional: `GET /api/vehicles/{id}/tyres/{tyreId}`.
-4. **Walk-around report** — `POST /api/vehicles/{id}/reports/video` with the video file → `202` + `reportId`.
-5. **Poll & download** — `GET /api/vehicles/{id}/reports/{reportId}` until `ready`, then `…/pdf` (also emailed when SMTP is configured).
+4. **Upload walk-around / 360 video (analyze only)** —  
+   `POST /api/vehicles/{id}/reports/video` with `file` + `generateReport=false` → `202` + `reportId`.
+5. **Poll until analyzable for PDF** — `GET /api/vehicles/{id}/reports/{reportId}` until `status=analyzed` and `canGenerateReport=true` (same GET — no extra endpoint).
+6. **Generate PDF + email** — `POST /api/vehicles/{id}/reports/{reportId}/generate`.
+7. **Download / play** — when `status=ready`: `…/pdf` and `…/video`.
+
+### One-shot alternative
+
+Omit `generateReport` (defaults to `true`) on `POST .../reports/video` to run analyze + PDF + email in one job (previous behaviour). Still poll GET until `ready`.
 
 ## UI placeholder
 
-The phone-guided screens for these steps live under [ui/README.md](../ui/README.md) once the frontend exists. Until then, use Swagger at `/docs` or scripted `curl`.
+The phone-guided screens for these steps live under [ui/README.md](ui/README.md) once the frontend exists. Until then, use Swagger at `/docs` or scripted `curl`.

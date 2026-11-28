@@ -59,6 +59,10 @@ Open `http://YOUR_VPS_IP/docs`. For phone camera over HTTPS, put Cloudflare Tunn
 | `WHISPER_MODEL` | `base` | faster-whisper size (`tiny`/`base`/…) |
 | `WHISPER_LANGUAGE` | — | e.g. `es` |
 | `REPORT_EMAIL_TO` | `arnau.garcia.gallego@gmail.com` | PDF recipient |
+| `REPORT_VIDEO_MAX_MB` | `40` | Max upload size (HTTP 413 if larger) |
+| `PUBLIC_BASE_URL` | VPS / localhost | Base for email/PDF video links |
+| `VIDEO_STORAGE` | `auto` | `auto` \| `local` \| `s3` (R2) |
+| `S3_*` | — | Optional Cloudflare R2 / S3 upload |
 | `EMAIL_PROVIDER` | `resend` | `resend` (free) \| `smtp` |
 | `RESEND_API_KEY` | — | Free key from https://resend.com/api-keys |
 | `SMTP_*` | Resend defaults | Only if `EMAIL_PROVIDER=smtp` |

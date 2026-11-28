@@ -13,7 +13,7 @@ HackEPS 2026 project docs for **Rodi Motor Services** vehicle inspection.
 | [api/overview.md](api/overview.md) | HTTP surface & conventions |
 | [api/vehicles.md](api/vehicles.md) | Vehicle registration |
 | [api/tyres.md](api/tyres.md) | Tyre sidewall recognition |
-| [api/reports.md](api/reports.md) | Vehicle-scoped video → PDF email |
+| [api/reports.md](api/reports.md) | Video upload / analyze / deferred PDF + email |
 | [flows/inspection.md](flows/inspection.md) | End-to-end operator flow |
 | [ui/README.md](ui/README.md) | **Operator UI** (placeholder — not shipped yet) |
 | [changelog.md](changelog.md) | Notable API changes |

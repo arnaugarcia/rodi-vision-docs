@@ -95,7 +95,7 @@ npm run openapi:sync
 1. **Matrícula** — `RecognizePlate` on device; `RegisterVehicle({ plate })` posts a placeholder image so the server skips remote OCR. Real photo stays in `plateUri` for the envío summary thumb.
 2. **Daños** — local recording only; phone orbit guide (`useOrbitYaw`); Ray-Ban stream preview. Confirm → `setDamageVideoUri` → flancos.
 3. **Flancos** — slots from `vehicle.tires[]` mapped to `dd/di/td/ti`. Incomplete analyze keeps the same tyre open for another shot; `Continuar` requires four complete analyses.
-4. **Envío** — `SubmitWalkaroundReport` does **not** pass `generateReport=false`, so the API runs the **full** Whisper → PDF → email job. Poll ~2 s / timeout ~180 s. Optional **Terminar sin enviar**.
+4. **Envío** — upload video (API analyze-only) → poll analyzed → `POST …/reports/{id}` for PDF + email → poll ready. Optional **Terminar sin enviar**.
 
 PDF email: **Resend** on the API. 360 file: **Cloudflare R2** public URL when configured.
 
@@ -104,6 +104,6 @@ PDF email: **Resend** on the API. 360 file: **Cloudflare R2** public URL when co
 ## Non-goals
 
 - No auth / multi-tenant workshop login.
-- No deferred `POST …/reports/{id}` generate path in the UI (API supports it; see [flows](../flows/inspection.md)).
+- See [flows](../flows/inspection.md) for the deferred upload → generate path.
 - No offline-first sync beyond API plate cache.
 - Temporary API HTML harnesses are not the product UX.

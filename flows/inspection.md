@@ -18,8 +18,10 @@ flowchart TD
   A -->|missing ≠ ∅| F
   A -->|complete · next tyre| F
   F -->|4/4 complete| E[4 · Envío · client email]
-  E -->|compress video| V["POST …/reports/video\nemailTo · generateReport=true"]
-  V --> P["Poll GET …/reports/{id}"]
+  E -->|compress video| V["POST …/reports/video\nemailTo · analyze only"]
+  V --> A2["Poll GET … until analyzed"]
+  A2 --> G["POST …/reports/{id}"]
+  G --> P["Poll GET … until ready"]
   P -->|ready| S[Success · PDF emailed · R2 video]
   P -->|failed / timeout| E
 ```
@@ -34,7 +36,7 @@ flowchart TD
 | 1 | `/informe/matricula` | Matrícula | Photo (phone or Ray-Ban) → on-device OCR → edit/confirm plate | `RecognizePlate` local; then `POST /api/vehicles` |
 | 2 | `/informe/danos` | Daños | Record walk-around / 360 (gyro orbit on phone, or Ray-Ban stream) → review → confirm | **Local only** (`damageVideoUri` in memory) |
 | 3 | `/informe/flancos` | Flancos | Car diagram → open each tyre → photo(s) until size fields complete | Compress image → `POST …/tyres/analyze` per shot |
-| 4 | `/informe/envio` | Envío | Enter client email → **Enviar informe** | Compress video → `POST …/reports/video` + poll `GET …/reports/{id}` |
+| 4 | `/informe/envio` | Envío | Enter client email → **Enviar informe** | Compress video → upload (analyze) → `POST …/reports/{id}` → poll |
 
 Shared job state lives in `src/state/informe.tsx` (`vehicle`, `tyreIds`, `plateUri`, `damageVideoUri`, `tirePhotos`, `tireAnalyses`).
 
@@ -83,11 +85,12 @@ Voice prompts: map overview + per-tyre flanco prompts.
 ### 4 · Envío
 
 1. Require a valid client email + registered `vehicle.id` + `damageVideoUri`.
-2. **Enviar informe** → `SubmitWalkaroundReport`:
+2. **Enviar informe** → `SubmitWalkaroundReport` (deferred):
    - compress video (UI soft cap 50 MB; API hard cap 40 MB);
-   - `POST /api/vehicles/{id}/reports/video` with `file` + `emailTo`  
-     (**does not** send `generateReport=false` → API default **`true`** = one-shot analyze + PDF + email);
-   - poll `GET …/reports/{reportId}` every ~2 s until `ready` / `failed` or ~3 min timeout.
+   - `POST /api/vehicles/{id}/reports/video` with `file` + `emailTo` (API always analyze-only);
+   - poll until `analyzed` / `canGenerateReport`;
+   - `POST /api/vehicles/{id}/reports/{reportId}` for PDF + email;
+   - poll until `ready` / `failed` or timeout.
 3. Success screen shows recipient, vehicle summary, findings count.
 4. **Terminar sin enviar** resets state and returns home without calling the API.
 
@@ -112,23 +115,16 @@ TTS step guides run via `useStepVoiceGuide` when appropriate.
 
 ## API contract (for non-UI clients)
 
-Same HTTP surface; order can differ. Deferred PDF is supported by the API but **not used by the current UI**.
+Same HTTP surface; order can differ. Video upload is always analyze-only (no `generateReport` flag).
 
 | Step | Method | Path | Notes |
 |------|--------|------|--------|
 | Register | `POST` | `/api/vehicles` | `file` + optional `plate` |
 | Analyze sidewall | `POST` | `/api/vehicles/{id}/tyres/analyze` | `tyreId` + `file`; repeat until complete |
-| Upload + PDF (UI) | `POST` | `/api/vehicles/{id}/reports/video` | `file` + `emailTo`; `generateReport` defaults `true` |
-| Status | `GET` | `/api/vehicles/{id}/reports/{reportId}` | Poll until `ready` / `failed` |
-| Deferred PDF (API-only) | `POST` | `/api/vehicles/{id}/reports/{reportId}` | After `generateReport=false` → `canGenerateReport` |
+| Upload + analyze | `POST` | `/api/vehicles/{id}/reports/video` | `file` + optional `emailTo` |
+| Status | `GET` | `/api/vehicles/{id}/reports/{reportId}` | Poll for `analyzed` / `ready` |
+| Generate PDF | `POST` | `/api/vehicles/{id}/reports/{reportId}` | When `canGenerateReport` |
 | PDF / video | `GET` | `…/pdf` · `…/video` | Video may redirect to R2 |
-
-### One-shot vs deferred
-
-| Mode | Who uses it | Upload | PDF + email |
-|------|-------------|--------|-------------|
-| **One-shot** | **Expo UI today** | `generateReport=true` (omit field) | Same background job |
-| **Deferred** | API / future UI | `generateReport=false` → `analyzed` | Later `POST …/reports/{reportId}` |
 
 ---
 

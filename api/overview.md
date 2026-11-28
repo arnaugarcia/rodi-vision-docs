@@ -14,7 +14,7 @@ Production: `http://93.189.91.223`
 | POST | `/api/vehicles/{id}/tyres/analyze` | Analyze sidewall for a `tyreId` |
 | GET | `/api/vehicles/{id}/tyres/{tyreId}` | Get tyre |
 | GET | `/api/vehicles/{id}/reports` | List reports for vehicle |
-| POST | `/api/vehicles/{id}/reports/video` | Upload video (`generateReport=false` = analyze only) |
+| POST | `/api/vehicles/{id}/reports/video` | Upload video (analyze only) |
 | POST | `/api/vehicles/{id}/reports/{reportId}` | Build PDF + email when `canGenerateReport` |
 | GET | `/api/vehicles/{id}/reports/{reportId}` | Status (`canGenerateReport`, `videoUrl`, …) |
 | GET | `/api/vehicles/{id}/reports/{reportId}/pdf` | Download PDF |

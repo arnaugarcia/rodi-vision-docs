@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.6
+
+- `POST …/reports/video` is always analyze-only. Removed the `generateReport` form field and response property; PDF + email stay on `POST …/reports/{reportId}`.
+
 ## 0.7.5
 
 - Vehicle list/get include `hasReport`, `reportGenerated`, `reportCount`, `latestReport`.

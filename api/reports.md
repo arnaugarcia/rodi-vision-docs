@@ -2,12 +2,12 @@
 
 Reports are **always scoped to a registered vehicle**.
 
-Walk-around / 360 video → Whisper transcription → defect / km extraction → (optional) PDF + email.
+Walk-around / 360 video → Whisper transcription → defect / km extraction → (later) PDF + email.
 
-You can either:
+Flow:
 
-- **One shot** — upload video and generate the PDF/email immediately (`generateReport=true`, default). **This is what the Expo UI does** on Envío.
-- **Deferred** — upload + analyze first (`generateReport=false`), then `POST …/reports/{reportId}` when ready. Supported by the API; not used by the current app.
+1. **Upload** — `POST …/reports/video` always **analyze only** (transcript / findings / playable URL). There is no `generateReport` flag.
+2. **Generate** — when `canGenerateReport` is true, `POST …/reports/{reportId}` builds the PDF and emails it.
 
 Operator sequence: [flows/inspection.md](../flows/inspection.md).
 
@@ -23,7 +23,7 @@ Operator sequence: [flows/inspection.md](../flows/inspection.md).
 
 ## `POST /api/vehicles/{vehicleId}/reports/video`
 
-Upload the inspection video. Optionally start full PDF generation.
+Upload the inspection video and start analysis only (no PDF).
 
 ### Request
 
@@ -33,7 +33,6 @@ Upload the inspection video. Optionally start full PDF generation.
 |-------|----------|--------|
 | `file` | yes | Video (`mp4`, `mov`, `webm`, `mkv`, `avi`, `m4v`). Max `REPORT_VIDEO_MAX_MB` (default 40) |
 | `emailTo` | no | Override recipient (default `REPORT_EMAIL_TO`) |
-| `generateReport` | no | `true` (default) = analyze **+** PDF + email. `false` = analyze only |
 
 ### Response `202`
 
@@ -42,7 +41,6 @@ Upload the inspection video. Optionally start full PDF generation.
   "reportId": "93fb7042-232a-42b9-a4d4-1e7c0495e214",
   "status": "pending",
   "emailTo": "arnau.garcia.gallego@gmail.com",
-  "generateReport": false,
   "message": "Video accepted — analysis started (no PDF yet). ..."
 }
 ```
@@ -52,12 +50,6 @@ Poll `GET .../reports/{reportId}`.
 ### cURL
 
 ```bash
-# Analyze only (defer PDF)
-curl -X POST http://localhost:8000/api/vehicles/<vehicleId>/reports/video \
-  -F "file=@walkaround.mp4" \
-  -F "generateReport=false"
-
-# Full pipeline (previous behaviour)
 curl -X POST http://localhost:8000/api/vehicles/<vehicleId>/reports/video \
   -F "file=@walkaround.mp4"
 ```
@@ -109,7 +101,7 @@ Status / transcript / findings. Use this to know when a PDF can be requested —
 
 Build the Rodi PDF and email it.
 
-Call after `POST .../video` with `generateReport=false`, when GET shows `canGenerateReport: true` (typically `status=analyzed`).
+Call after `POST .../video`, when GET shows `canGenerateReport: true` (typically `status=analyzed`).
 
 ### Request
 
@@ -126,7 +118,6 @@ Optional multipart / form:
   "reportId": "93fb7042-232a-42b9-a4d4-1e7c0495e214",
   "status": "analyzed",
   "emailTo": "arnau.garcia.gallego@gmail.com",
-  "generateReport": true,
   "message": "PDF generation started. Poll GET ... until status=ready."
 }
 ```
@@ -155,7 +146,7 @@ Play the inspection / 360 video (inline). Redirects to cloud object storage when
 ## Deferred flow
 
 ```text
-POST .../reports/video  (generateReport=false)
+POST .../reports/video
         │
         ▼
 GET  .../reports/{id}   until status=analyzed

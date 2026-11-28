@@ -7,6 +7,7 @@ Production: `http://93.189.91.223`
 |--------|------|-------------|
 | GET | `/api/health` | Liveness |
 | POST | `/api/vehicles` | Register vehicle + create tyre stubs |
+| GET | `/api/vehicles` | List registered vehicles |
 | GET | `/api/vehicles/{id}` | Get vehicle |
 | GET | `/api/vehicles/{id}/tyres` | List tyres for vehicle |
 | POST | `/api/vehicles/{id}/tyres/analyze` | Analyze sidewall for a `tyreId` |

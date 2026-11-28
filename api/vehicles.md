@@ -1,5 +1,21 @@
 # Vehicles API
 
+## `GET /api/vehicles`
+
+List every vehicle stored in SQLite, **newest first**. Each item matches `GET /api/vehicles/{id}` (`id`, `vehicle`, `createdAt`) including `vehicle.tires[]` stubs.
+
+### Response `200`
+
+```json
+[
+  {
+    "id": "…",
+    "vehicle": { "plate": "9463JNR", "tires": [/* 4 stubs */] },
+    "createdAt": "2026-11-28T…"
+  }
+]
+```
+
 ## `POST /api/vehicles`
 
 Register a vehicle from a plate photo. Always creates four tyre stubs.

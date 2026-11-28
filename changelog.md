@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2
+
+- `GET /api/vehicles` — list all registered vehicles (newest first, with tyre stubs).
+
 ## Docs — UI flow fidelity
 
 - [flows/inspection.md](flows/inspection.md) rewritten from the Expo app: matrícula → daños (local 360) → flancos (multi-shot analyze) → envío (one-shot video upload + poll).

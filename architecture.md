@@ -36,7 +36,7 @@ app/modules/reports/
   domain/        # InspectionReport, Finding, TranscriptSegment
   application/   # ProcessVideoReport (analyze / generate)
   ports/         # Transcription, Extraction, Frames, Pdf, Email, Repo, VideoStorage
-  adapters/      # faster-whisper, Gemini/heuristic, ffmpeg, reportlab, Resend/SMTP, SQLite, S3/R2
+  adapters/      # faster-whisper, Gemini/heuristic, ffmpeg, reportlab, email_template (HTML), Resend/SMTP, SQLite, S3/R2
   api/           # router + DTOs
 ```
 
@@ -66,6 +66,7 @@ UI timing vs API: register + tyre analyze run mid-flow; `POST …/reports/video`
 3. Tyre analyze merges into an existing stub by **form `tyreId`** (no headers).
 4. APIVehiculo homologated size catalogs are **not** returned on the public vehicle payload.
 5. When R2 is configured (`VIDEO_STORAGE=auto|s3`), upload the walk-around video, put the public URL in the PDF/email, then **delete the local file** after a successful upload.
+6. Report email HTML matches the PDF brand (yellow / charcoal chrome, summary chips, findings + transcript); PDF remains the attachment.
 
 ## Persistence
 

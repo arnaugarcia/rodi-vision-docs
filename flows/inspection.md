@@ -96,8 +96,10 @@ Voice prompts: map overview + per-tyre flanco prompts.
 
 While waiting, UI labels: *En cola…* / *Procesando vídeo e informe…* / *Informe listo*.
 
-PDF is emailed by **Resend** on the API. When R2 is configured, the 360 file is uploaded to
-`https://pub-….r2.dev/…`, linked from the PDF, and removed from the VPS disk after upload.
+PDF is emailed by **Resend** on the API with a Rodi-branded HTML body (same style as the PDF:
+header, summary chips, findings, transcript) plus the PDF attachment. When R2 is configured, the
+360 file is uploaded to `https://pub-….r2.dev/…`, linked from the PDF/email, and removed from the
+VPS disk after upload. Details: [api/reports.md](../api/reports.md#email-generate-step).
 
 ---
 

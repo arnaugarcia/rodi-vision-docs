@@ -95,8 +95,9 @@ EXPO_PUBLIC_API_URL=http://192.168.x.x:8000 npx expo start
 | `S3_BUCKET` | — | e.g. `rodi-videos` |
 | `S3_REGION` | `auto` | R2 region alias |
 | `S3_PUBLIC_BASE_URL` | — | e.g. `https://pub-….r2.dev` |
-| `EMAIL_PROVIDER` | `resend` | `resend` (free) \| `smtp` |
+| `EMAIL_PROVIDER` | `resend` | `resend` (free) \| `smtp` — branded HTML + PDF on generate |
 | `RESEND_API_KEY` | — | Free key from https://resend.com/api-keys |
+| `RESEND_FROM` / `SMTP_FROM` | `Rodi Vision <onboarding@resend.dev>` | From header (verify domain for production) |
 | `SMTP_*` | Resend defaults | Only if `EMAIL_PROVIDER=smtp` |
 
 ## Environment (UI)

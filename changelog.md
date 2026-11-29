@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.7
+
+- Report email uses a Rodi-branded HTML template aligned with the PDF (yellow/charcoal chrome, summary chips, findings table, transcript card) plus plain-text fallback; PDF still attached via Resend/SMTP.
+- Docs: [api/reports.md](api/reports.md#email-generate-step), architecture + inspection flow updated.
+
 ## 0.7.6
 
 - `POST …/reports/video` is always analyze-only. Removed the `generateReport` form field and response property; PDF + email stay on `POST …/reports/{reportId}`.

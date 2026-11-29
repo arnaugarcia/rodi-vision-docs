@@ -168,3 +168,18 @@ GET  .../reports/{id}/video
 3. Vehicle summary (plate, brand, model, VIN, …)
 4. Tyres table (position, size, brand, DOT, completeness)
 5. Voice findings + transcript + evidence frames
+
+## Email (generate step)
+
+On `POST …/reports/{reportId}`, the API emails the PDF with a **Rodi-branded HTML** body that mirrors the PDF chrome (same palette / layout cues as `rodi_brand` + ReportLab).
+
+| Piece | Detail |
+|-------|--------|
+| Subject | `Rodi · Informe {plate} · {shortId}` (+ `— {km} km` when known) |
+| HTML | Yellow header (`RODI` / Motor Services), summary chips (matrícula / km / hallazgos / neumáticos), vehicle block, findings table, transcript card, charcoal footer |
+| Links | PDF download URL (`PUBLIC_BASE_URL` + `…/pdf`) and 360 video URL when present |
+| Attachment | `report.pdf` |
+| Plain text | Multipart fallback for clients that ignore HTML |
+| Transport | `EMAIL_PROVIDER=resend` (default) or `smtp` — see [setup.md](../setup.md) |
+
+Implementation: `app/modules/reports/adapters/email_template.py` → Resend/SMTP adapters (`html` + `text`).

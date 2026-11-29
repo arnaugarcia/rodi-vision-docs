@@ -5,8 +5,9 @@ This is the **operator path as implemented in the Expo app**
 [cloud API](../deploy.md).
 
 Important: the **UI order is not the same as a typical API cookbook**.
-The app records the 360 video **before** sidewall photos, and only uploads the
-video at the last step (with email). Tyre analyze calls happen in step 3.
+The app records the 360 video **before** sidewall photos, and uploads the
+video at the last step (analyze-only, then a separate PDF/email generate).
+Tyre analyze calls happen in step 3.
 
 ```mermaid
 flowchart TD
@@ -32,7 +33,7 @@ flowchart TD
 
 | # | Route | Screen | What the operator does | Backend |
 |---|-------|--------|------------------------|---------|
-| — | `/` | Home | Sees 4-step timeline; **Iniciar informe** resets job state | — |
+| — | `/` | Home | Sees 4-step timeline; **edge-swipe left** opens taller menu (vehicles / profile); **Iniciar informe** resets job state | — |
 | 1 | `/informe/matricula` | Matrícula | Photo (phone or Ray-Ban) → on-device OCR → edit/confirm plate | `RecognizePlate` local; then `POST /api/vehicles` |
 | 2 | `/informe/danos` | Daños | Record walk-around / 360 (gyro orbit on phone, or Ray-Ban stream) → review → confirm | **Local only** (`damageVideoUri` in memory) |
 | 3 | `/informe/flancos` | Flancos | Car diagram → open each tyre → photo(s) until size fields complete | Compress image → `POST …/tyres/analyze` per shot |
@@ -49,6 +50,7 @@ Screen / architecture detail: [ui/README.md](../ui/README.md).
 ### 0 · Home
 
 - Shows Rodi brand, Ray-Ban connection flag, and the four steps.
+- **Swipe from the left edge** opens a simple taller drawer: **Vehículos** / **Perfil** (no burger button).
 - **Iniciar informe** → `reset()` then `router.push('/informe/matricula')`.
 
 ### 1 · Matrícula
@@ -61,7 +63,7 @@ Screen / architecture detail: [ui/README.md](../ui/README.md).
 4. Store `vehicle` + map API positions → UI slots (`dd/di/td/ti` ↔ `FRONT_RIGHT` / `FRONT_LEFT` / …).
 5. Navigate to **Daños**.
 
-Voice prompt (Ray-Ban / TTS): *Paso 1. Matrícula…*
+Voice prompt (ElevenLabs Alma over A2DP when keyed; else `expo-speech`): *Paso 1. Matrícula…*
 
 ### 2 · Daños (360 video)
 
@@ -94,7 +96,7 @@ Voice prompts: map overview + per-tyre flanco prompts.
 3. Success screen shows recipient, vehicle summary, findings count.
 4. **Terminar sin enviar** resets state and returns home without calling the API.
 
-While waiting, UI labels: *En cola…* / *Procesando vídeo e informe…* / *Informe listo*.
+While waiting, UI labels track phases: *Subiendo…* / *Analizando (Whisper)…* / *Análisis listo* / *Generando PDF…* / *Informe listo*.
 
 PDF is emailed by **Resend** on the API with a Rodi-branded HTML body (same style as the PDF:
 header, summary chips, findings, transcript) plus the PDF attachment. When R2 is configured, the
@@ -103,15 +105,25 @@ VPS disk after upload. Details: [api/reports.md](../api/reports.md#email-generat
 
 ---
 
+## Workshop reception (outside the 4-step job)
+
+| Route | Behaviour |
+|-------|-----------|
+| `/vehiculos` | `GET /api/vehicles` (or BMW Z4 demo mocks); workshop status badges; tap detail; swipe-right delete → `DELETE /api/vehicles/{id}` |
+| `/vehiculos/[id]` | Detail + remove |
+| `/perfil` | Demo operator profile |
+
+---
+
 ## Capture adapters
 
 | Source | When | Matrícula / Flancos | Daños |
 |--------|------|---------------------|-------|
 | **Phone** (default) | Always available | `CameraView` photo | `CameraView` video + `useOrbitYaw` |
-| **Ray-Ban Meta** | Bluetooth DAT connected + kind supported | Glasses shutter photo | Stream preview + glasses start/stop |
+| **Ray-Ban Meta** | Bluetooth DAT connected + kind supported | Glasses shutter photo | HEVC stream + PCM mux; glasses start/stop |
 
 Selection: `selectCaptureAdapter({ preferred, kind, phone, rayban })`.  
-TTS step guides run via `useStepVoiceGuide` when appropriate.
+TTS step guides: `ElevenLabsVoiceGuideAdapter` (`expo-audio`) when `EXPO_PUBLIC_ELEVENLABS_API_KEY` is set; otherwise `PhoneVoiceGuideAdapter` (`expo-speech`). Wired through `useStepVoiceGuide`.
 
 ---
 

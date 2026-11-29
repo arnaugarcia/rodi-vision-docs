@@ -12,7 +12,7 @@ List every vehicle in SQLite, **newest first**.
 |-------|------|---------|
 | `hasReport` | bool | Only vehicles with / without any report |
 | `reportGenerated` | bool | Latest report is `ready` (PDF generated) or not |
-| `reportStatus` | string | Latest status: `pending` | `processing` | `analyzed` | `ready` | `failed`, or `none` (no report) |
+| `reportStatus` | string | Latest status: `pending` · `processing` · `analyzed` · `ready` · `failed`, or `none` (no report) |
 
 ### Response `200`
 
@@ -136,7 +136,7 @@ All optional except `plate`. Blank noise fields may be omitted when stored.
 | Field | Notes |
 |-------|--------|
 | `tyreId` | Use this as `tyreId` on analyze |
-| `position` | `FRONT_LEFT` | `FRONT_RIGHT` | `REAR_LEFT` | `REAR_RIGHT` | `SPARE` |
+| `position` | `FRONT_LEFT` · `FRONT_RIGHT` · `REAR_LEFT` · `REAR_RIGHT` · `SPARE` |
 | `name` | Size string when known, e.g. `225/45R17` |
 | `width`, `height`, `diameter` | Filled after sidewall analyze |
 | `loadIndex`, `speedIndex` | |

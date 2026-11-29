@@ -8,6 +8,8 @@
 ## 0.7.6
 
 - `POST …/reports/video` is always analyze-only. Removed the `generateReport` form field and response property; PDF + email stay on `POST …/reports/{reportId}`.
+- Backend docs refreshed against live OpenAPI: full `VehicleDto` field list, report filters, `canGenerateReport` rules, email/R2 notes, env tables synced with `.env.example`.
+
 
 ## 0.7.5
 
@@ -30,7 +32,7 @@
 ## Docs — UI flow fidelity
 
 - [flows/inspection.md](flows/inspection.md) rewritten from the Expo app: matrícula → daños (local 360) → flancos (multi-shot analyze) → envío (one-shot video upload + poll).
-- Documents on-device OCR + placeholder register image, Ray-Ban vs phone capture, tyre slot map, and that deferred `POST …/reports/{id}` is API-only (UI does not use it).
+- Documents on-device OCR + placeholder register image, Ray-Ban vs phone capture, tyre slot map.
 - [ui/README.md](ui/README.md) aligned with the same behaviour.
 
 ## 0.7.1

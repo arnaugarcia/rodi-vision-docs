@@ -10,7 +10,7 @@ HackEPS 2026 project docs for **Rodi Motor Services** vehicle inspection.
 
 ## Live in the cloud
 
-The stack is **deployed and reachable** for demos:
+The stack is **deployed and reachable** for demos (API **0.7.6**):
 
 | | |
 |--|--|
@@ -32,7 +32,7 @@ Full topology, env, and smoke checks: **[deploy.md](deploy.md)**.
 | [api/overview.md](api/overview.md) | HTTP surface & conventions |
 | [api/vehicles.md](api/vehicles.md) | Vehicle registration |
 | [api/tyres.md](api/tyres.md) | Tyre sidewall recognition |
-| [api/reports.md](api/reports.md) | Video upload / analyze / deferred PDF + email |
+| [api/reports.md](api/reports.md) | Video upload (analyze only) → PDF + email |
 | [flows/inspection.md](flows/inspection.md) | **Operator flow as the Expo app runs it** (order + APIs) |
 | [ui/README.md](ui/README.md) | Operator UI screens, capture, env, OpenAPI sync |
 | [changelog.md](changelog.md) | Notable changes |

@@ -26,6 +26,8 @@ Rodi Vision is running in the cloud for HackEPS demos. The **operator UI** (Expo
 
 ## Live URLs
 
+API version on VPS: **0.7.6** (`GET /openapi.json` → `info.version`). Video upload is **analyze-only**; PDF via `POST …/reports/{reportId}` — see [api/reports.md](api/reports.md).
+
 | Surface | URL | Notes |
 |---------|-----|--------|
 | **API (HTTPS, phone / UI default)** | https://web-seminar-controller-polyester.trycloudflare.com | Cloudflare quick tunnel → VPS. Use this from the Expo app. |

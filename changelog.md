@@ -31,7 +31,7 @@
 
 ## Docs — UI flow fidelity
 
-- [flows/inspection.md](flows/inspection.md) rewritten from the Expo app: matrícula → daños (local 360) → flancos (multi-shot analyze) → envío (one-shot video upload + poll).
+- [flows/inspection.md](flows/inspection.md) rewritten from the Expo app: matrícula → daños (local 360) → flancos (multi-shot analyze) → envío (upload analyze → generate PDF).
 - Documents on-device OCR + placeholder register image, Ray-Ban vs phone capture, tyre slot map.
 - [ui/README.md](ui/README.md) aligned with the same behaviour.
 
